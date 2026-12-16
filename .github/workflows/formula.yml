@@ -44,6 +44,7 @@ jobs:
           [[ -d "$tap_directory/Formula" ]]
           cp "$GITHUB_WORKSPACE/Formula/obsdog.rb" "$tap_directory/Formula/obsdog.rb"
           cmp "$GITHUB_WORKSPACE/Formula/obsdog.rb" "$tap_directory/Formula/obsdog.rb"
+          brew trust --formula obsdoghq/tap/obsdog
       - name: Style and strict audit
         run: |
           brew style obsdoghq/tap/obsdog

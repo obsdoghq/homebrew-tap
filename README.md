@@ -18,6 +18,10 @@ obsdog dashboard serve
 
 Currently available for **Apple silicon macOS** only. No ObsDog or GitHub account is required for local use. Homebrew verifies the SHA-256 of the immutable public release asset.
 
+v0.2.44 improves local retrieval, import and update failure diagnostics.
+Failed JSON includes the running CLI identity and writer admission details.
+See the [release note](https://github.com/obsdoghq/obsdog-releases/blob/v0.2.44/releases/v0.2.44.md).
+
 v0.2.43 fixes a first history download that failed with
 `UNIQUE constraint failed: blocks.document_id, blocks.ordinal`. Upgrade and retry
 the same pull while keeping your existing Space and connection; no database reset
