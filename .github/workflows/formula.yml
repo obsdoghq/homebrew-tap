@@ -16,8 +16,8 @@ permissions:
   contents: read
 
 concurrency:
-  group: formula-${{ github.ref }}
-  cancel-in-progress: true
+  group: ${{ github.workflow }}-${{ github.event_name }}-${{ github.event_name == 'workflow_dispatch' && github.run_id || github.event.pull_request.number || github.ref }}
+  cancel-in-progress: ${{ github.event_name != 'workflow_dispatch' }}
 
 jobs:
   formula:
@@ -34,6 +34,7 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
           persist-credentials: false
+
       - name: Load the reviewed formula on an Apple silicon runner
         shell: bash
         run: |
@@ -45,10 +46,12 @@ jobs:
           cp "$GITHUB_WORKSPACE/Formula/obsdog.rb" "$tap_directory/Formula/obsdog.rb"
           cmp "$GITHUB_WORKSPACE/Formula/obsdog.rb" "$tap_directory/Formula/obsdog.rb"
           brew trust --formula obsdoghq/tap/obsdog
+
       - name: Style and strict audit
         run: |
           brew style obsdoghq/tap/obsdog
           brew audit --strict obsdoghq/tap/obsdog
+
       - name: Inspect the runner's anonymous public API budget
         shell: bash
         run: |
@@ -56,10 +59,12 @@ jobs:
           curl --silent --show-error --max-time 15 --dump-header - --output /dev/null \
             https://api.github.com/repos/obsdoghq/obsdog-releases/releases/latest \
             | awk 'tolower($0) ~ /^(http\/|x-ratelimit-|retry-after:)/'
+
       - name: Install the public binary and run synthetic acceptance
         run: |
           brew install obsdoghq/tap/obsdog
           brew test obsdoghq/tap/obsdog --verbose
+
       - name: Verify the public updater outside the formula sandbox
         shell: bash
         env:
